@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - HMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+        <p class="text-white-50">Welcome to the Hospital Management System</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Doctors</h6>
+                        <h2 class="mb-0">{{ total_doctors }}</h2>
+                    </div>
+                    <i class="bi bi-people-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Patients</h6>
+                        <h2 class="mb-0">{{ total_patients }}</h2>
+                    </div>
+                    <i class="bi bi-person-lines-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Appointments</h6>
+                        <h2 class="mb-0">{{ total_appointments }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-check-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Today's Appointments</h6>
+                        <h2 class="mb-0">{{ today_appointments }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-day-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-lightning-fill"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('add_doctor') }}" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="bi bi-person-plus-fill d-block" style="font-size: 2rem;"></i>
+                            Add Doctor
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_doctors') }}" class="btn btn-outline-success btn-lg w-100">
+                            <i class="bi bi-people-fill d-block" style="font-size: 2rem;"></i>
+                            Manage Doctors
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_patients') }}" class="btn btn-outline-info btn-lg w-100">
+                            <i class="bi bi-person-lines-fill d-block" style="font-size: 2rem;"></i>
+                            View Patients
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_appointments') }}" class="btn btn-outline-warning btn-lg w-100">
+                            <i class="bi bi-calendar-check-fill d-block" style="font-size: 2rem;"></i>
+                            All Appointments
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Appointments -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in recent_appointments %}
+                                <tr>
+                                    <td>#{{ apt.id }}</td>
+                                    <td>{{ apt.patient.name }}</td>
+                                    <td>{{ apt.doctor.name }}</td>
+                                    <td>{{ apt.appointment_date.strftime('%d %b %Y') }}</td>
+                                    <td>{{ apt.appointment_time.strftime('%I:%M %p') }}</td>
+                                    <td>
+                                        {% if apt.status == 'Booked' %}
+                                            <span class="badge bg-primary">Booked</span>
+                                        {% elif apt.status == 'Completed' %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% elif apt.status == 'Cancelled' %}
+                                            <span class="badge bg-danger">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No appointments yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

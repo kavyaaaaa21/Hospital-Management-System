@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment - HMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-calendar-plus"></i> Book Appointment</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Doctor Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="bi bi-person-circle text-primary" style="font-size: 5rem;"></i>
+                </div>
+                <h4 class="text-center">{{ doctor.name }}</h4>
+                <hr>
+                <p><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+                <p><strong>Qualification:</strong> {{ doctor.qualification or 'N/A' }}</p>
+                <p><strong>Experience:</strong> {{ doctor.experience_years or '0' }} years</p>
+                <p><strong>Consultation Fee:</strong> ₹{{ doctor.consultation_fee or '0' }}</p>
+                {% if doctor.department %}
+                <p><strong>Department:</strong> {{ doctor.department.name }}</p>
+                {% endif %}
+                <p><strong>Contact:</strong> {{ doctor.phone or 'N/A' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Select Appointment Slot</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('book_appointment', doctor_id=doctor.id) }}" 
+                      onsubmit="return validateAppointment()">
+                    
+                    <div class="mb-3">
+                        <label for="appointment_date" class="form-label">
+                            <i class="bi bi-calendar"></i> Appointment Date *
+                        </label>
+                        <input type="date" class="form-control" id="appointment_date" 
+                               name="appointment_date" required
+                               min="{{ (now().date() if now else '') }}">
+                        <small class="text-muted">Select a date within next 7 days</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="appointment_time" class="form-label">
+                            <i class="bi bi-clock"></i> Appointment Time *
+                        </label>
+                        <input type="time" class="form-control" id="appointment_time" 
+                               name="appointment_time" required>
+                    </div>
+
+                    {% if availabilities %}
+                    <div class="alert alert-info">
+                        <strong><i class="bi bi-info-circle"></i> Doctor's Available Slots:</strong>
+                        <ul class="mb-0 mt-2">
+                            {% for avail in availabilities %}
+                            <li>
+                                <strong>{{ avail.date.strftime('%d %b %Y') }}</strong>: 
+                                {{ avail.start_time.strftime('%I:%M %p') }} - 
+                                {{ avail.end_time.strftime('%I:%M %p') }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        Doctor hasn't set availability yet. You can still book an appointment.
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">
+                            <i class="bi bi-chat-text"></i> Reason for Visit
+                        </label>
+                        <textarea class="form-control" id="reason" name="reason" 
+                                  rows="3" placeholder="Brief description of your health concern"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Book Appointment
+                        </button>
+                        <a href="{{ url_for('search_doctors') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function validateAppointment() {
+    const date = document.getElementById('appointment_date').value;
+    const time = document.getElementById('appointment_time').value;
+    
+    if (!date || !time) {
+        alert('Please select both date and time');
+        return false;
+    }
+    
+    // Check if date is within next 7 days
+    const selectedDate = new Date(date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const maxDate = new Date(today);
+    maxDate.setDate(maxDate.getDate() + 7);
+    
+    if (selectedDate < today) {
+        alert('Please select a future date');
+        return false;
+    }
+    
+    if (selectedDate > maxDate) {
+        alert('Please select a date within the next 7 days');
+        return false;
+    }
+    
+    return confirm('Are you sure you want to book this appointment?');
+}
+
+// Set min and max dates for date input
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('appointment_date');
+    const today = new Date();
+    const maxDate = new Date();
+    maxDate.setDate(maxDate.getDate() + 7);
+    
+    dateInput.min = today.toISOString().split('T')[0];
+    dateInput.max = maxDate.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}

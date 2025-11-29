@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - HMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-calendar-check"></i> My Appointments</h2>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Doctor</th>
+                            <th>Specialization</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in appointments %}
+                        <tr>
+                            <td>{{ apt.appointment_date.strftime('%d %b %Y') }}</td>
+                            <td>{{ apt.appointment_time.strftime('%I:%M %p') }}</td>
+                            <td><strong>Dr. {{ apt.doctor.name }}</strong></td>
+                            <td>{{ apt.doctor.specialization }}</td>
+                            <td>
+                                {% if apt.status == 'Booked' %}
+                                    <span class="badge bg-primary">Booked</span>
+                                {% elif apt.status == 'Completed' %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% elif apt.status == 'Cancelled' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if apt.status == 'Booked' %}
+                                    <a href="{{ url_for('cancel_appointment', id=apt.id) }}" 
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </a>
+                                {% elif apt.status == 'Completed' %}
+                                    <span class="text-success"><i class="bi bi-check-circle"></i> Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                <p class="text-muted mt-3">No appointments found</p>
+                <a href="{{ url_for('search_doctors') }}" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus"></i> Book Appointment
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - HMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-stethoscope"></i> Welcome, Dr. {{ doctor.name }}!</h2>
+        <p class="text-white-50">{{ doctor.specialization }} Specialist</p>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h6 class="text-uppercase">Today's Appointments</h6>
+                <h2>{{ today_appointments|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6 class="text-uppercase">Total Patients</h6>
+                <h2>{{ total_patients }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h6 class="text-uppercase">Upcoming Appointments</h6>
+                <h2>{{ upcoming_appointments|length }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-lightning-fill"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ url_for('doctor_appointments') }}" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="bi bi-calendar-check d-block" style="font-size: 2rem;"></i>
+                            All Appointments
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ url_for('doctor_availability') }}" class="btn btn-outline-success btn-lg w-100">
+                            <i class="bi bi-clock d-block" style="font-size: 2rem;"></i>
+                            Set Availability
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ url_for('doctor_appointments') }}" class="btn btn-outline-info btn-lg w-100">
+                            <i class="bi bi-people d-block" style="font-size: 2rem;"></i>
+                            Patient List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Appointments -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-calendar-day"></i> Today's Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if today_appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Patient Name</th>
+                                    <th>Age</th>
+                                    <th>Contact</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in today_appointments %}
+                                <tr>
+                                    <td><strong>{{ apt.appointment_time.strftime('%I:%M %p') }}</strong></td>
+                                    <td>{{ apt.patient.name }}</td>
+                                    <td>{{ apt.patient.age }}</td>
+                                    <td>{{ apt.patient.phone }}</td>
+                                    <td>{{ apt.reason or 'N/A' }}</td>
+                                    <td>
+                                        {% if apt.status == 'Booked' %}
+                                            <span class="badge bg-primary">Booked</span>
+                                        {% elif apt.status == 'Completed' %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% elif apt.status == 'Cancelled' %}
+                                            <span class="badge bg-danger">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if apt.status == 'Booked' %}
+                                            <form method="POST" action="{{ url_for('complete_appointment', id=apt.id) }}" 
+                                                  style="display:inline;">
+                                                <button type="submit" class="btn btn-sm btn-success" title="Complete">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </button>
+                                            </form>
+                                            <a href="{{ url_for('patient_history', patient_id=apt.patient.id) }}" 
+                                               class="btn btn-sm btn-info" title="View History">
+                                                <i class="bi bi-clock-history"></i>
+                                            </a>
+                                        {% elif apt.status == 'Completed' %}
+                                            <a href="{{ url_for('patient_history', patient_id=apt.patient.id) }}" 
+                                               class="btn btn-sm btn-info" title="View History">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No appointments scheduled for today</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Appointments -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-range"></i> Upcoming Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Patient</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in upcoming_appointments[:5] %}
+                                <tr>
+                                    <td>{{ apt.appointment_date.strftime('%d %b %Y') }}</td>
+                                    <td>{{ apt.appointment_time.strftime('%I:%M %p') }}</td>
+                                    <td>{{ apt.patient.name }}</td>
+                                    <td>{{ apt.patient.phone }}</td>
+                                    <td><span class="badge bg-primary">{{ apt.status }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('doctor_appointments') }}" class="btn btn-primary">
+                            View All Appointments
+                        </a>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No upcoming appointments</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

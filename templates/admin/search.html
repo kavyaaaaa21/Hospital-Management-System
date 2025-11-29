@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Search - HMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-search"></i> Search</h2>
+        <p class="text-white-50">Search for doctors or patients</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('admin_search') }}">
+                    <div class="mb-3">
+                        <label for="search_type" class="form-label">Search For</label>
+                        <select class="form-select" id="search_type" name="search_type" required>
+                            <option value="all">All (Doctors & Patients)</option>
+                            <option value="doctor">Doctors Only</option>
+                            <option value="patient">Patients Only</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="query" class="form-label">Search Query</label>
+                        <input type="text" class="form-control" id="query" name="query" 
+                               placeholder="Enter name, specialization, or phone number" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

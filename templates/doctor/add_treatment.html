@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Add Treatment - HMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-clipboard2-pulse"></i> Add Treatment Details</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Appointment Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Patient:</strong> {{ appointment.patient.name }}</p>
+                <p><strong>Age:</strong> {{ appointment.patient.age }} years</p>
+                <p><strong>Gender:</strong> {{ appointment.patient.gender }}</p>
+                <p><strong>Blood Group:</strong> {{ appointment.patient.blood_group or 'N/A' }}</p>
+                <p><strong>Phone:</strong> {{ appointment.patient.phone }}</p>
+                <hr>
+                <p><strong>Date:</strong> {{ appointment.appointment_date.strftime('%d %b %Y') }}</p>
+                <p><strong>Time:</strong> {{ appointment.appointment_time.strftime('%I:%M %p') }}</p>
+                {% if appointment.reason %}
+                <hr>
+                <p><strong>Reason:</strong></p>
+                <p class="text-muted">{{ appointment.reason }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Treatment Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_treatment', appointment_id=appointment.id) }}" 
+                      onsubmit="return validateTreatment()">
+                    
+                    <div class="mb-3">
+                        <label for="diagnosis" class="form-label">
+                            <i class="bi bi-heart-pulse"></i> Diagnosis *
+                        </label>
+                        <textarea class="form-control" id="diagnosis" name="diagnosis" 
+                                  rows="4" required 
+                                  placeholder="Enter the diagnosis details..."></textarea>
+                        <small class="text-muted">Provide a clear diagnosis of the patient's condition</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="prescription" class="form-label">
+                            <i class="bi bi-prescription2"></i> Prescription
+                        </label>
+                        <textarea class="form-control" id="prescription" name="prescription" 
+                                  rows="5"
+                                  placeholder="Medicine 1: Dosage, frequency, duration&#10;Medicine 2: Dosage, frequency, duration&#10;..."></textarea>
+                        <small class="text-muted">List all prescribed medications with dosage and instructions</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">
+                            <i class="bi bi-journal-text"></i> Additional Notes
+                        </label>
+                        <textarea class="form-control" id="notes" name="notes" 
+                                  rows="3"
+                                  placeholder="Any additional instructions or observations..."></textarea>
+                        <small class="text-muted">Diet recommendations, precautions, lifestyle advice, etc.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="follow_up_date" class="form-label">
+                            <i class="bi bi-calendar-event"></i> Follow-up Date (Optional)
+                        </label>
+                        <input type="date" class="form-control" id="follow_up_date" 
+                               name="follow_up_date" min="{{ (now().date() if now else '') }}">
+                        <small class="text-muted">Schedule a follow-up appointment if needed</small>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Save Treatment
+                        </button>
+                        <a href="{{ url_for('doctor_appointments') }}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function validateTreatment() {
+    const diagnosis = document.getElementById('diagnosis').value.trim();
+    
+    if (!diagnosis) {
+        alert('Please enter the diagnosis');
+        return false;
+    }
+    
+    if (diagnosis.length < 10) {
+        alert('Please provide a more detailed diagnosis (at least 10 characters)');
+        return false;
+    }
+    
+    return confirm('Are you sure you want to save this treatment record?');
+}
+
+// Set min date for follow-up
+document.addEventListener('DOMContentLoaded', function() {
+    const followUpInput = document.getElementById('follow_up_date');
+    const today = new Date();
+    followUpInput.min = today.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}

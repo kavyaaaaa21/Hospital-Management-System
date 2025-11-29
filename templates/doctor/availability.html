@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Set Availability - HMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-clock"></i> Manage Availability</h2>
+        <p class="text-white-50">Set your available time slots for the next 7 days</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Add Availability Slot</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('doctor_availability') }}" 
+                      onsubmit="return validateAvailability()">
+                    
+                    <div class="mb-3">
+                        <label for="date" class="form-label">
+                            <i class="bi bi-calendar"></i> Date *
+                        </label>
+                        <input type="date" class="form-control" id="date" name="date" required>
+                        <small class="text-muted">Select a date within next 7 days</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="start_time" class="form-label">
+                            <i class="bi bi-clock"></i> Start Time *
+                        </label>
+                        <input type="time" class="form-control" id="start_time" 
+                               name="start_time" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="end_time" class="form-label">
+                            <i class="bi bi-clock-fill"></i> End Time *
+                        </label>
+                        <input type="time" class="form-control" id="end_time" 
+                               name="end_time" required>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> Patients will see these time slots when booking appointments.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle"></i> Add Slot
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6><i class="bi bi-lightbulb"></i> Quick Slots</h6>
+                <small class="text-muted">Common availability patterns:</small>
+                <div class="mt-2">
+                    <button class="btn btn-sm btn-outline-secondary mb-1" 
+                            onclick="setQuickSlot('09:00', '17:00')">
+                        9 AM - 5 PM
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary mb-1" 
+                            onclick="setQuickSlot('10:00', '18:00')">
+                        10 AM - 6 PM
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary mb-1" 
+                            onclick="setQuickSlot('14:00', '20:00')">
+                        2 PM - 8 PM
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Your Availability (Next 7 Days)</h5>
+            </div>
+            <div class="card-body">
+                {% if availabilities %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Day</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for avail in availabilities %}
+                                <tr>
+                                    <td><strong>{{ avail.date.strftime('%d %b %Y') }}</strong></td>
+                                    <td>{{ avail.date.strftime('%A') }}</td>
+                                    <td>{{ avail.start_time.strftime('%I:%M %p') }}</td>
+                                    <td>{{ avail.end_time.strftime('%I:%M %p') }}</td>
+                                    <td>
+                                        {% set hours = ((avail.end_time.hour * 60 + avail.end_time.minute) - 
+                                                       (avail.start_time.hour * 60 + avail.start_time.minute)) / 60 %}
+                                        {{ "%.1f"|format(hours) }} hours
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-3">No availability slots set yet</p>
+                        <p class="text-muted">Add your first slot to let patients book appointments</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="alert alert-warning mt-3">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Important:</strong> Update your availability regularly to help patients schedule appointments.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function validateAvailability() {
+    const date = document.getElementById('date').value;
+    const startTime = document.getElementById('start_time').value;
+    const endTime = document.getElementById('end_time').value;
+    
+    if (!date || !startTime || !endTime) {
+        alert('Please fill all fields');
+        return false;
+    }
+    
+    // Check if end time is after start time
+    if (startTime >= endTime) {
+        alert('End time must be after start time');
+        return false;
+    }
+    
+    // Check if date is within next 7 days
+    const selectedDate = new Date(date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const maxDate = new Date(today);
+    maxDate.setDate(maxDate.getDate() + 7);
+    
+    if (selectedDate < today) {
+        alert('Please select a future date');
+        return false;
+    }
+    
+    if (selectedDate > maxDate) {
+        alert('Please select a date within the next 7 days');
+        return false;
+    }
+    
+    return true;
+}
+
+function setQuickSlot(start, end) {
+    document.getElementById('start_time').value = start;
+    document.getElementById('end_time').value = end;
+}
+
+// Set min and max dates
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('date');
+    const today = new Date();
+    const maxDate = new Date();
+    maxDate.setDate(maxDate.getDate() + 7);
+    
+    dateInput.min = today.toISOString().split('T')[0];
+    dateInput.max = maxDate.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}
